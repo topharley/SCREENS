@@ -352,7 +352,7 @@ namespace Screens
             // 
             // OrangeToolStripButton
             // 
-            this.OrangeToolStripButton.Color = System.Drawing.Color.Orange;
+            this.OrangeToolStripButton.Color = System.Drawing.Color.FromArgb(255, 230, 0);
             this.OrangeToolStripButton.DisplayStyle = System.Windows.Forms.ToolStripItemDisplayStyle.Image;
             this.OrangeToolStripButton.Image = ((System.Drawing.Image)(resources.GetObject("OrangeToolStripButton.Image")));
             this.OrangeToolStripButton.ImageTransparentColor = System.Drawing.Color.Magenta;

@@ -1,4 +1,5 @@
-﻿using System.Drawing;
+﻿using System.Collections.Generic;
+using System.Drawing;
 using System.Drawing.Drawing2D;
 using System.Windows.Forms;
 
@@ -6,46 +7,63 @@ namespace Screens.Instruments
 {
     class PenInstrument : Instrument
     {
+        private const float Tension = 0.25f;
+        private readonly List<Point> _points = new List<Point>();
+
         public PenInstrument()
         {
             Type = InstrumentType.Pen;
         }
 
-        public override Image Draw(Image image)
+        public override void MouseDown(MouseEventArgs e)
         {
-            DrawLine(image, _color);
-            return image;
+            base.MouseDown(e);
+            _points.Clear();
+            _points.Add(e.Location);
         }
 
-        protected void DrawLine(Image image, Color color)
+        public override void MouseUp(Image image)
         {
-            Point a = _prevPoint;
-            Point b = _newPoint;
-            using (Graphics graphics = Graphics.FromImage(image))
-            {
-                using (Pen pen = new Pen(color, _lineWidth))
-                {
-                    graphics.SmoothingMode = SmoothingMode.None;
-
-                    graphics.CompositingMode = CompositingMode.SourceOver;
-                    graphics.PixelOffsetMode = pen.Width > 1 ? PixelOffsetMode.Half : PixelOffsetMode.None;
-
-                    pen.EndCap = LineCap.Round;
-                    pen.StartCap = LineCap.Round;
-                    graphics.DrawLine(pen, a, b);
-                    graphics.FillEllipse(pen.Brush, a.X - pen.Width / 2.0f, a.Y - pen.Width / 2.0f, pen.Width, pen.Width);
-                }
-            }
+            base.MouseUp(image);
+            _points.Clear();
         }
 
         public override void MouseMove(Point location)
         {
             if (_mouseDown)
             {
-                _newPoint = location;
-                _picture.Image = Draw(_sourceImage);
-                _prevPoint = location;
+                _points.Add(location);
+                _picture.Image = Draw((Image)_sourceImage.Clone());
             }
+        }
+
+        public override Image Draw(Image image)
+        {
+            if (_points.Count == 0) return image;
+            using (Graphics graphics = Graphics.FromImage(image))
+            using (Pen pen = new Pen(_color, _lineWidth))
+            {
+                graphics.SmoothingMode = SmoothingMode.AntiAlias;
+                pen.StartCap = LineCap.Round;
+                pen.EndCap = LineCap.Round;
+                pen.LineJoin = LineJoin.Round;
+
+                if (_points.Count == 1)
+                {
+                    graphics.FillEllipse(pen.Brush,
+                        _points[0].X - pen.Width / 2.0f,
+                        _points[0].Y - pen.Width / 2.0f,
+                        pen.Width, pen.Width);
+                    return image;
+                }
+
+                using (GraphicsPath path = new GraphicsPath())
+                {
+                    path.AddCurve(_points.ToArray(), Tension);
+                    graphics.DrawPath(pen, path);
+                }
+            }
+            return image;
         }
     }
 }

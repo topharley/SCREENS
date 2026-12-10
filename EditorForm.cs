@@ -14,16 +14,33 @@ namespace Screens
         private uint _lineWidth = 3;
         private Color _color = Color.Transparent;
         private Stack<Image> _undoStack;
+        private bool _highlightColorApplied;
 
         public EditorForm(Bitmap bitmap)
         {
             InitializeComponent();
+            ScaleToolStripForDpi();
             Box.Image = bitmap;
             var preferredSize = SetPreferredSize(bitmap);
             Load += (x, y) => InsurePreferredSize(preferredSize);
             _undoStack = new Stack<Image>();
             ArrowToolStripButton.PerformClick();
             RedToolStripButton.PerformClick();
+        }
+
+        private void ScaleToolStripForDpi()
+        {
+            float dpi;
+            using (var graphics = Graphics.FromHwnd(IntPtr.Zero))
+                dpi = graphics.DpiY;
+            var factor = dpi / 96f;
+            if (factor <= 1.0f) return;
+
+            var iconSize = (int)Math.Round(16 * factor);
+            MainToolStrip.ImageScalingSize = new Size(iconSize, iconSize);
+            foreach (ToolStripItem item in MainToolStrip.Items)
+                item.AutoSize = true;
+            MainToolStrip.PerformLayout();
         }
 
         private void InsurePreferredSize(Size preferredSize)
@@ -113,6 +130,13 @@ namespace Screens
                         button.Checked = false;
                 }
                 clickedBtn.Checked = true;
+
+                if (clickedBtn.InstrumentType == InstrumentType.Hightlight && !_highlightColorApplied)
+                {
+                    _highlightColorApplied = true;
+                    if (!OrangeToolStripButton.Checked)
+                        OrangeToolStripButton.PerformClick();
+                }
             }
         }
 
