@@ -125,9 +125,6 @@
     <Compile Include="ClipperUtils.cs" />
     <Compile Include="Tray.cs" />
     <Compile Include="Uploaders\UploaderFactory.cs" />
-    <Compile Include="Uploaders\CloudinaryUploader.cs" />
-    <Compile Include="Uploaders\PixsRuUploader.cs" />
-    <Compile Include="Uploaders\UploadsImUploader.cs" />
     <Compile Include="Uploaders\ImgurUploader.cs" />
     <Compile Include="Uploaders\Uploader.cs" />
     <Compile Include="Uploaders\UploaderType.cs" />
