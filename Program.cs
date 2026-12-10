@@ -26,6 +26,8 @@ namespace Screens
         {
             if (StartMode == Screens.StartMode.Capture)
                 Clipper.Clip(new Processor());
+            else if (StartMode == Screens.StartMode.Video)
+                VideoClipper.Clip();
             else if (StartMode == Screens.StartMode.Tray)
                 Tray.Run();
             else
@@ -36,8 +38,10 @@ namespace Screens
         {
             StartMode = Screens.StartMode.Capture;
             var args = Environment.GetCommandLineArgs();
-            if (args.Length > 1 && args[1] == "/tray") 
+            if (args.Length > 1 && args[1] == "/tray")
                 StartMode = Screens.StartMode.Tray;
+            else if (args.Length > 1 && args[1] == "/video")
+                StartMode = Screens.StartMode.Video;
         }
     }
 }

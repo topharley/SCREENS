@@ -1,7 +1,6 @@
 ﻿using System;
 using System.Diagnostics;
 using System.IO;
-using System.Linq;
 using System.Windows.Forms;
 using System.Xml;
 using System.Xml.Serialization;
@@ -12,7 +11,7 @@ namespace Screens
 {
     public class Settings
     {
-        public UploaderType UploaderType { get; set; }
+        [XmlIgnore] public UploaderType UploaderType { get; set; } = UploaderType.Imgur; 
         public Boolean AutoStart { get; set; }
         public Boolean UseHK { get; set; }
         public Boolean ShortenUrl { get; set; }
@@ -25,6 +24,19 @@ namespace Screens
         public String WaterMark { get; set; }
         public String Proxy { get; set; }
         public Boolean UseProxy { get; set; }
+        public int VideoFps { get; set; }
+
+        public const int DefaultVideoFps = 15;
+        public const int MinVideoFps = 5;
+        public const int MaxVideoFps = 30;
+
+        public static int GetVideoFps(int value)
+        {
+            if (value <= 0) value = DefaultVideoFps;
+            if (value < MinVideoFps) value = MinVideoFps;
+            if (value > MaxVideoFps) value = MaxVideoFps;
+            return value;
+        }
 
         private static readonly string _settingsFile = Path.Combine(Application.StartupPath, "settings.xml");
         private static readonly XmlSerializer _serializer = new XmlSerializer(typeof(Settings));

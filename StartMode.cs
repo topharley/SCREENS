@@ -3,6 +3,7 @@
     enum StartMode
     {
         Capture,
-        Tray
+        Tray,
+        Video
     }
 }

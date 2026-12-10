@@ -52,6 +52,7 @@ namespace Screens
         {
             _contextMenu = new ContextMenu();
             _contextMenu.MenuItems.Add(new MenuItem("Сделать скриншот", (s, e) => { Clipper.TakeSnapshot(); }));
+            _contextMenu.MenuItems.Add(new MenuItem("Записать видео...", (s, e) => { Process.Start(Application.ExecutablePath, "/video"); }));
             _contextMenu.MenuItems.Add(_lastUrlMenuItem = new MenuItem("Открыть последний скриншот", (s, e) => { Process.Start(_lastUrl); }));
             _lastUrlMenuItem.Enabled = false;
             _contextMenu.MenuItems.Add(new MenuItem("Настройки...", (s, e) => { new SettingsDialog().ShowDialog(); }));

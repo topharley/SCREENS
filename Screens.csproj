@@ -124,6 +124,10 @@
     <Compile Include="StartMode.cs" />
     <Compile Include="ClipperUtils.cs" />
     <Compile Include="Tray.cs" />
+    <Compile Include="VideoClipper.cs" />
+    <Compile Include="VideoRecorderForm.cs">
+      <SubType>Form</SubType>
+    </Compile>
     <Compile Include="Uploaders\UploaderFactory.cs" />
     <Compile Include="Uploaders\ImgurUploader.cs" />
     <Compile Include="Uploaders\Uploader.cs" />

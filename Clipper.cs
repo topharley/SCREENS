@@ -17,6 +17,24 @@ namespace Screens
 
         public static void Clip(Processor processor)
         {
+            SelectArea(rect =>
+            {
+                var screen = Screen.FromPoint(rect.Location);
+                Bitmap image;
+                if (screen.Bounds.Contains(rect))
+                {
+                    image = CaptureScreen(screen);
+                    var bitmap = GetClip(image, new Rectangle(rect.X - screen.Bounds.X, rect.Y - screen.Bounds.Y, rect.Width, rect.Height));
+                    image.Dispose();
+                    processor.Process(bitmap);
+                }
+                else
+                    processor.Process(Collage(rect.Location, rect.Size));
+            });
+        }
+
+        public static void SelectArea(Action<Rectangle> onAreaSelected)
+        {
             Control.CheckForIllegalCrossThreadCalls = false;
 
             var clipForm = new Form
@@ -39,10 +57,8 @@ namespace Screens
                 ForeColor = Color.White
             });
 
-            var screens = Screen.AllScreens.ToDictionary(s => s, s => GetScreenshot(s));
-
             List<Form> forms = new List<Form>();
-            foreach (Screen screen in screens.Keys)
+            foreach (Screen screen in Screen.AllScreens)
             {
                 var screenForm = new Form
                 {
@@ -59,7 +75,7 @@ namespace Screens
                 screenForm.Controls.Add(screenImage = new PictureBox
                 {
                     Dock = DockStyle.Fill,
-                    Image = screens[screen]
+                    Image = GetScreenshot(screen)
                 });
                 screenForm.Show();
                 screenForm.Focus();
@@ -110,15 +126,11 @@ namespace Screens
 
                     forms.ForEach(f => f.Visible = false); // comment for debug
 
-                    Bitmap bitmap;
-                    if (screen.Bounds.Contains(clipForm.Bounds))
-                        bitmap = GetClip(screenImage.Image, new Rectangle(screenForm.PointToClient(clipForm.Location), clipForm.Size));
-                    else bitmap = Collage(forms, clipForm.Location, clipForm.Size);
+                    var rect = clipForm.Bounds;
+                    if (rect.Width < 15 || rect.Height < 15) Terminate(); //too small to see
 
-                    forms.ForEach(f => f.Close());
-
-                    if (bitmap.Size.Width < 15 || bitmap.Size.Height < 15) Terminate(); //too small to see
-                    processor.Process(bitmap);
+                    try { onAreaSelected(rect); }
+                    finally { forms.ForEach(f => f.Close()); }
                 };
 
                 clipForm.KeyDown += (s, e) => Escape(e);
@@ -127,7 +139,7 @@ namespace Screens
             }
         }
 
-        private static Bitmap Collage(List<Form> forms, Point leftCorner, Size fullSize)
+        private static Bitmap Collage(Point leftCorner, Size fullSize)
         {
             var bitmap = new Bitmap(fullSize.Width, fullSize.Height, PixelFormat.Format32bppArgb);
             using (Graphics graphics = Graphics.FromImage(bitmap))
@@ -143,14 +155,11 @@ namespace Screens
 
                     Size partSize = new Size(rcX - lcPoint.X, rcY - lcPoint.Y);
 
-                    Form imageForm = forms.First(f => Screen.FromControl(f).DeviceName == screen.DeviceName); // TODO
-                    var image = (imageForm.Controls[0] as PictureBox).Image; // TODO
-
-                    Rectangle srcBounds = new Rectangle(imageForm.PointToClient(lcPoint), partSize);
-                    graphics.DrawImage(image, new Rectangle(dstPoint, partSize), srcBounds, GraphicsUnit.Pixel);
-
-                    //if (!screen.Bounds.Contains(lcPoint)) // нет экрана
-                    //{ dstPoint.Offset(partSize.Width, partSize.Height); continue; }
+                    using (Bitmap image = CaptureScreen(screen))
+                    {
+                        Rectangle srcBounds = new Rectangle(lcPoint.X - screen.Bounds.X, lcPoint.Y - screen.Bounds.Y, partSize.Width, partSize.Height);
+                        graphics.DrawImage(image, new Rectangle(dstPoint, partSize), srcBounds, GraphicsUnit.Pixel);
+                    }
 
                     if (lcPoint.X + size.Width > screen.Bounds.Right) // двигаемся слева направо
                     {
@@ -188,6 +197,17 @@ namespace Screens
         }
 
         private static Bitmap GetScreenshot(Screen screen)
+        {
+            var rect = screen.Bounds;
+            var bitmap = new Bitmap(rect.Width, rect.Height, PixelFormat.Format32bppRgb);
+            using (Graphics graphics = Graphics.FromImage(bitmap))
+            {
+                graphics.CopyFromScreen(rect.Left, rect.Top, 0, 0, bitmap.Size);
+            }
+            return bitmap;
+        }
+
+        public static Bitmap CaptureScreen(Screen screen)
         {
             var rect = screen.Bounds;
             var bitmap = new Bitmap(rect.Width, rect.Height, PixelFormat.Format32bppRgb);
